@@ -84,6 +84,9 @@ node_item_t * queue_pop(fifo_queue_t * queue)
             // no longer in queue
             currentFront->inQueue = false;
 
+            currentFront->ahead = NULL;
+            currentFront->behind = NULL;
+
             return currentFront;
         }
         
@@ -153,7 +156,9 @@ node_item_t * queue_remove(fifo_queue_t * queue, int id)
                 if (curr->behind != NULL) {
                     curr->behind->ahead = curr->ahead;
                 }
-                
+
+                curr->ahead = NULL;
+                curr->behind = NULL;
 
                 curr->inQueue = false;
                 queue->usage--;

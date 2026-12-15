@@ -65,6 +65,9 @@ void thread_init(void) {
 	thread0->waiters = queue_create(THREAD_MAX_THREADS);
 	thread0->lateWaiterCanSucceed = true;
 	thread0->numReapers = 0;
+	thread0->inQueue = false;
+	thread0->ahead = NULL;
+	thread0->behind = NULL;
 
 	// scheduler->enqueue(thread0);
 	increase_thread_count();
@@ -142,7 +145,7 @@ static void thread_switch(struct thread *next) {
 	getcontext(&(current->context));
 	
 	if (setcontext_called == 0) {
-		// ✅ Mark current thread as RUNNABLE and enqueue it if still active
+		// Mark current thread as RUNNABLE and enqueue it if still active
 		if (current->state == STATE_RUNNING) {
 			current->state = STATE_RUNNABLE;
 
@@ -306,6 +309,10 @@ Tid thread_create(int (*fn)(void *), void *parg) {
 	thread_ptr->stack = stack;
 	// set to runnable
 	thread_ptr->state = STATE_RUNNABLE;
+
+	thread_ptr->inQueue = false;
+	thread_ptr->ahead = NULL;
+	thread_ptr->behind = NULL;
 
 	thread_ptr->sleepingQueue = queue_create(THREAD_MAX_THREADS);
 	thread_ptr->waiters = queue_create(THREAD_MAX_THREADS);
